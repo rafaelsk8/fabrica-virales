@@ -31,6 +31,22 @@ jobs:
         run: ./fabrica.sh
       - uses: actions/upload-artifact@v4
         with: { name: videos, path: salida/**/video.mp4, retention-days: 7 }
+      - name: Publicar videos en Releases (para verlos desde el navegador o el celular)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p publicar
+          for v in salida/*/video.mp4; do
+            [ -f "$v" ] || continue
+            nombre=$(basename "$(dirname "$v")")
+            cp "$v" "publicar/${nombre}.mp4"
+            [ -f "salida/${nombre}/datos.json" ] && cp "salida/${nombre}/datos.json" "publicar/${nombre}.json"
+          done
+          if ls publicar/*.mp4 >/dev/null 2>&1; then
+            gh release create "videos-$(date +%F)-${{ github.run_number }}" publicar/* \
+              --title "Videos del $(date +%F) (#${{ github.run_number }})" \
+              --notes "Toca un .mp4 para verlo o descargarlo. El .json tiene título, descripción y hashtags."
+          fi
       - name: Guardar historial
         run: |
           rm -f client_secret.json token.json
