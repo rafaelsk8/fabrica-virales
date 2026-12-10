@@ -1,0 +1,39 @@
+# ===== Configuración de la fábrica de videos =====
+
+[canal]
+nicho = "datos curiosos y sorprendentes sobre historia, ciencia, el cuerpo humano, animales y México"
+idioma = "español latino (México)"
+publico = "personas de 16 a 35 años en México y Latinoamérica que ven Shorts y TikTok"
+duracion_segundos = 70          # TikTok Creator Rewards (activo en México) solo paga videos de +1 min; Shorts admite hasta 3 min
+guiones_por_ejecucion = 3
+
+[ia]
+# Coste aproximado: ~0.01-0.03 USD por guion. Cambia a "claude-haiku-5-5" para gastar ~10 veces menos.
+modelo = "claude-opus-5-5"
+esfuerzo = "low"                # low | medium | high
+
+[voz]
+# Voces gratis de Microsoft Edge. Lista: edge-tts --list-voices | grep es-
+voz = "es-MX-JorgeNeural"       # alternativas: es-MX-DaliaNeural, es-ES-AlvaroNeural, es-CO-GonzaloNeural
+velocidad = "+12%"              # algo más rápido retiene mejor en formato corto
+tono = "+0Hz"
+
+[video]
+ancho = 1080
+alto = 1920
+fps = 30
+fuente = "DejaVu Sans"          # cualquier fuente instalada en el sistema
+tamano_fuente = 92
+palabras_por_bloque = 3
+color_texto = "FFFFFF"          # RRGGBB
+color_resaltado = "00E5FF"      # palabra que se está diciendo (RRGGBB)
+volumen_musica = 0.12           # 0 = sin música; pon .mp3 libres de derechos en musica/
+
+[fondo]
+# "pexels" = clips de stock gratis (necesita PEXELS_API_KEY gratis); "degradado" = animación generada, 0 dependencias
+fuente = "pexels"
+clips_por_video = 4
+
+[youtube]
+privacidad = "private"          # private | unlisted | public  (ver LEEME: proyectos sin auditar solo pueden subir en privado)
+categoria = "27"                # 27 = Educación

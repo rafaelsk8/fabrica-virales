@@ -1,0 +1,38 @@
+# Corre gratis en GitHub Actions (repos privados: 2000 min/mes gratis; cada ejecución ~3-6 min).
+# Secretos necesarios (Settings > Secrets and variables > Actions):
+#   ANTHROPIC_API_KEY, PEXELS_API_KEY (opcional), YT_CLIENT_SECRET y YT_TOKEN (contenido de los .json, opcional)
+name: Fabrica de videos
+on:
+  schedule:
+    - cron: "17 14 * * *"   # todos los días 14:17 UTC (08:17 en CDMX)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  fabricar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - name: Credenciales de YouTube
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKEN: ${{ secrets.YT_TOKEN }}
+        run: |
+          [ -n "$YT_CLIENT_SECRET" ] && echo "$YT_CLIENT_SECRET" > client_secret.json || true
+          [ -n "$YT_TOKEN" ] && echo "$YT_TOKEN" > token.json || true
+      - name: Generar, renderizar y subir
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: ./fabrica.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: videos, path: salida/**/video.mp4, retention-days: 7 }
+      - name: Guardar historial
+        run: |
+          rm -f client_secret.json token.json
+          git config user.name "fabrica-bot"; git config user.email "fabrica-bot@users.noreply.github.com"
+          git add guiones salida && git commit -m "Videos del $(date +%F)" && git push || echo "Nada que guardar"
